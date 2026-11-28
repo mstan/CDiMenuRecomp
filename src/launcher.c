@@ -46,10 +46,8 @@ int cdi_launcher_run(const char *initial_bios, const char *initial_disc,
     game.num_aspect_labels = 2;
     game.setup_wizard_supported = 1;
     game.config_path = config_path;
-    RecompLauncherCModProvider diagnostics={0};
-    diagnostics.ctx=config;diagnostics.feature_count=diagnostics_feature_count;
-    diagnostics.feature_get=diagnostics_feature_get;diagnostics.feature_enable=diagnostics_feature_enable;
-    diagnostics.commit=diagnostics_mod_commit;game.mods=&diagnostics;
+    RecompLauncherCModProvider diagnostics;
+    cdi_launcher_diagnostics_init(&diagnostics,config);game.mods=&diagnostics;
 
     cdi_launcher_settings_from_config(&settings,config);
     char *base = SDL_GetBasePath();
