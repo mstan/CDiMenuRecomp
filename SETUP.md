@@ -14,8 +14,10 @@ Use Python 3.11 or later and MinGW-w64 with CMake, Ninja and SDL2. Initialize th
 
 ```powershell
 git submodule update --init --recursive
-python -B tools/build.py --firmware D:/Private/cdi490a.rom --work-root G:/Temp/CDiMenuBuild
+python -B tools/build.py --firmware D:/Private/cdi490a.rom --work-root G:/Temp/CDiMenuBuild --profile player
 python -B tools/package.py --firmware D:/Private/cdi490a.rom --work-root G:/Temp/CDiMenuBuild --out G:/Temp/CDiMenuRecomp-windows-x64.zip
 ```
+
+`--profile player` builds without the engine's diagnostic rings and TCP debug server; packaging refuses any other build. The default `--profile development` keeps them for development and review builds.
 
 Launcher code is MIT licensed. The engine components retain the [cdirecomp license](cdirecomp/LICENSE) and [third-party notices](cdirecomp/THIRD-PARTY-NOTICES.md).

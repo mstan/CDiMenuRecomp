@@ -18,6 +18,13 @@ from build_provenance import verify
 from package_runtime_release import audit_build_graph, audit_runtime, runtime_dependencies, collect_assets, audit_archive
 
 
+def project_version():
+    match = re.search(r"project\(CDiMenuRecomp VERSION (\d+\.\d+\.\d+)", (ROOT / "CMakeLists.txt").read_text(encoding="utf-8"))
+    if not match:
+        raise ValueError("CMakeLists.txt has no CDiMenuRecomp project version")
+    return match.group(1)
+
+
 def digest(path):
     with path.open("rb") as file:
         return hashlib.file_digest(file, "sha256").hexdigest()
@@ -56,7 +63,7 @@ def main():
     assets = menu / "assets"
     files.update(collect_assets(assets, menu / "launcher-assets.txt"))
     metadata = {
-        "product": "CDiMenuRecomp", "version": "0.2.0", "platform": "windows-x64", "firmware_sha256": expected_rom,
+        "product": "CDiMenuRecomp", "version": project_version(), "platform": "windows-x64", "firmware_sha256": expected_rom,
         "source": subprocess.check_output(["git", "-C", ROOT, "rev-parse", "HEAD"], text=True).strip(),
         "cdirecomp": subprocess.check_output(["git", "-C", ENGINE, "rev-parse", "HEAD"], text=True).strip(),
         "recomp_ui": subprocess.check_output(["git", "-C", ROOT / "recomp-ui", "rev-parse", "HEAD"], text=True).strip(),

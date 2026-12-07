@@ -20,6 +20,9 @@ def main():
     parser.add_argument("--toolchain-bin", type=Path, default=Path("C:/msys64/mingw64/bin"))
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--tools-build-dir", type=Path, help="Explicit shared emitter build directory")
+    parser.add_argument("--profile", choices=("development", "player"), default="development",
+                        help="development keeps the engine's diagnostic rings and TCP debug server; "
+                             "player (required for release packages) has neither")
     args = parser.parse_args()
     work, firmware = args.work_root.resolve(), args.firmware.resolve()
     if work.is_relative_to(ROOT) or not firmware.is_file() or args.jobs < 1:
@@ -39,7 +42,8 @@ def main():
     bios_emitter, toolchain = build_bios_emitter(ENGINE, emitter, cmake=cmake, jobs=args.jobs, env=env)
     generate_bios(ENGINE, firmware, bios_emitter, generated, toolchain=toolchain, env=env)
     configure = [cmake, "-S", ROOT, "-B", menu, "-G", "Ninja",
-                 "-DCMAKE_BUILD_TYPE=Release", f"-DCDI_BIOS_GENERATED_DIR={generated.as_posix()}"]
+                 "-DCMAKE_BUILD_TYPE=Release", f"-DCDI_BIOS_GENERATED_DIR={generated.as_posix()}",
+                 f"-DCDIRECOMP_DEVELOPMENT={'ON' if args.profile == 'development' else 'OFF'}"]
     if os.name == "nt":
         configure.append(f"-DSDL2_DIR={(args.toolchain_bin.parent / 'lib/cmake/SDL2').as_posix()}")
     run(*configure)
