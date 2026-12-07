@@ -44,7 +44,7 @@ int cdi_launcher_run(const char *initial_bios, const char *initial_disc,
     game.has_window_size = 1;
     game.aspect_labels = aspects;
     game.num_aspect_labels = 2;
-    game.setup_wizard_supported = 1;
+    game.setup_wizard_supported = 0;
     game.config_path = config_path;
     RecompLauncherCModProvider diagnostics;
     cdi_launcher_diagnostics_init(&diagnostics,config);game.mods=&diagnostics;
