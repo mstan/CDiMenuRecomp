@@ -18,6 +18,26 @@ from build_provenance import verify
 from package_runtime_release import audit_build_graph, audit_runtime, runtime_dependencies, collect_assets, audit_archive
 
 
+# Licence texts each bundled runtime library needs; a library missing here fails the package.
+RUNTIME_LICENSES = {
+    "sdl2.dll": (),
+    "libgcc_s_seh-1.dll": ("GCC-RUNTIME.txt", "GCC-GPL3.txt"),
+    "libstdc++-6.dll": ("GCC-RUNTIME.txt", "GCC-GPL3.txt"),
+    "libwinpthread-1.dll": ("winpthread.txt",),
+}
+
+
+def runtime_licenses(libraries):
+    result = {}
+    for name in libraries:
+        texts = RUNTIME_LICENSES.get(name.lower())
+        if texts is None:
+            raise ValueError(f"No licence text is recorded for bundled library {name}")
+        for text in texts:
+            result["licenses/" + text] = ROOT / "LICENSES" / text
+    return result
+
+
 def project_version():
     match = re.search(r"project\(CDiMenuRecomp VERSION (\d+\.\d+\.\d+)", (ROOT / "CMakeLists.txt").read_text(encoding="utf-8"))
     if not match:
@@ -60,6 +80,7 @@ def main():
              "licenses/SDL2-LICENSE.txt": args.toolchain_bin.parent / "share/licenses/SDL2/LICENSE.txt",
              "licenses/THIRD-PARTY-NOTICES.md": ENGINE / "THIRD-PARTY-NOTICES.md"}
     files.update(libraries)
+    files.update(runtime_licenses(libraries))
     assets = menu / "assets"
     files.update(collect_assets(assets, menu / "launcher-assets.txt"))
     metadata = {
